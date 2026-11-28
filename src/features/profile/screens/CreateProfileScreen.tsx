@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../navigation/types';
 import { LocalProfileRepository } from '../../../repositories/local/LocalProfileRepository';
@@ -16,6 +17,7 @@ const sessions = new LocalSessionRepository();
 
 export function CreateProfileScreen() {
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
   const currentOwnerId = useAppSelector((state) => state.session.ownerId);
@@ -43,7 +45,7 @@ export function CreateProfileScreen() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <ScrollView keyboardShouldPersistTaps="always" contentContainerStyle={{ flexGrow: 1, padding: spacing.lg }}>
+      <ScrollView keyboardShouldPersistTaps="always" contentContainerStyle={{ flexGrow: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: Math.max(insets.bottom, spacing.lg) }}>
         <Text style={[typography.title, { color: colors.text }]}>Create a local profile</Text>
         <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.sm, marginBottom: spacing.xl }]}>
           Your profile stays on this device. It does not use a password or online account.

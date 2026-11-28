@@ -22,10 +22,10 @@ export function ProfileActionRow({ icon, title, subtitle, onPress, disabled = fa
       accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}
       accessibilityState={{ disabled }}
       style={({ pressed }) => ({
-        minHeight: 76,
+        minHeight: 82,
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.md,
-        borderRadius: radius.xl,
+        borderRadius: radius.md,
         borderWidth: 1,
         borderColor: colors.border,
         backgroundColor: colors.surface,
@@ -35,13 +35,13 @@ export function ProfileActionRow({ icon, title, subtitle, onPress, disabled = fa
       })}
     >
       <View style={{ width: 42, alignItems: 'flex-start' }}>
-        <AppIcon icon={icon} size={24} color={colors.text} />
+        <AppIcon icon={icon} size={25} color={colors.text} strokeWidth={1.8} />
       </View>
       <View style={{ flex: 1, paddingRight: spacing.sm }}>
         <Text style={[typography.body, { color: colors.text }]}>{title}</Text>
         {subtitle ? <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 3 }]}>{subtitle}</Text> : null}
       </View>
-      <AppIcon icon={ChevronRight} size={22} color={colors.textSecondary} />
+      {!disabled ? <AppIcon icon={ChevronRight} size={22} color={colors.textSecondary} /> : null}
     </Pressable>
   );
 }

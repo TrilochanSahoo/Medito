@@ -1,8 +1,10 @@
 import { useCallback, useEffect } from 'react';
+import { View } from 'react-native';
 import { BookOpen, House, Search, Settings } from 'lucide-react-native';
 import { DarkTheme as NavigationDarkTheme, DefaultTheme as NavigationLightTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { MainTabParamList, RootStackParamList } from './types';
 import { useAppTheme } from '../theme/provider';
 import { typography } from '../theme/tokens';
@@ -39,19 +41,20 @@ const tabIcons = { Home: House, Explore: BookOpen, Search, Settings } as const;
 
 function TabIcon({ name, focused }: { name: keyof MainTabParamList; focused: boolean }) {
   const { colors } = useAppTheme();
-  return <AppIcon icon={tabIcons[name]} size={22} color={focused ? colors.primary : colors.textSecondary} />;
+  return <AppIcon icon={tabIcons[name]} size={24} color={focused ? colors.primary : colors.textSecondary} strokeWidth={1.8} />;
 }
 
 function MainTabs() {
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textSecondary,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 68, paddingTop: 8, paddingBottom: 8 },
-        tabBarLabelStyle: typography.caption,
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 56 + insets.bottom, paddingTop: 5, paddingBottom: Math.max(5, insets.bottom) },
+        tabBarLabelStyle: [typography.caption, { fontSize: 13, lineHeight: 17 }],
         tabBarIcon: ({ focused }) => <TabIcon name={route.name} focused={focused} />,
       })}
     >
@@ -95,34 +98,38 @@ export function RootNavigator() {
   if (status === 'loading') return <LoadingView label="Opening the app" />;
   if (status === 'error') return <ErrorView message={error ?? 'Local data could not be opened.'} onRetry={() => void loadSession()} />;
 
+  const navigationFlow = !onboardingCompleted ? 'onboarding' : ownerId === null ? 'entry' : 'active';
+
   return (
-    <NavigationContainer theme={navigationTheme}>
-      {!onboardingCompleted ? (
-        <OnboardingScreen onComplete={() => dispatch(setOnboardingCompleted(true))} />
-      ) : ownerId === null ? (
-        <Stack.Navigator key="entry" screenOptions={{ headerShadowVisible: false, contentStyle: { backgroundColor: colors.background } }}>
-          <Stack.Screen name="ProfileEntry" component={ProfileEntryScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="CreateProfile" component={CreateProfileScreen} options={{ title: 'Create local profile' }} />
-        </Stack.Navigator>
-      ) : (
-        <Stack.Navigator key="active" screenOptions={{ headerShadowVisible: false, contentStyle: { backgroundColor: colors.background } }}>
-          <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
-          <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} options={{ title: 'Profile' }} />
-          <Stack.Screen name="CreateProfile" component={CreateProfileScreen} options={{ title: 'Create local profile' }} />
-          <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Edit profile' }} />
-          <Stack.Screen name="CollectionDetail" component={CollectionDetailScreen} options={{ title: 'Collection' }} />
-          <Stack.Screen name="MeditationDetail" component={MeditationDetailScreen} options={{ title: '' }} />
-          <Stack.Screen name="PlayerModal" component={PlayerScreen} options={{ presentation: 'fullScreenModal', headerShown: false }} />
-          <Stack.Screen name="Completion" component={CompletionScreen} options={{ headerShown: false }} />
-          <Stack.Screen name="Progress" component={ProgressScreen} options={{ title: 'Progress' }} />
-          <Stack.Screen name="History" component={ProgressScreen} options={{ title: 'History' }} />
-          <Stack.Screen name="Favorites" component={FavoritesScreen} options={{ title: 'Favorites' }} />
-          <Stack.Screen name="CourseDetail" component={CourseDetailScreen} options={{ title: 'Course' }} />
-          <Stack.Screen name="SleepLibrary" component={SleepLibraryScreen} options={{ title: 'Sleep' }} />
-          <Stack.Screen name="SleepCategory" component={SleepCategoryScreen} options={{ title: 'Sleep' }} />
-          <Stack.Screen name="SleepDetail" component={SleepDetailScreen} options={{ title: 'Sleep' }} />
-        </Stack.Navigator>
-      )}
-    </NavigationContainer>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <NavigationContainer key={navigationFlow} theme={navigationTheme}>
+        {!onboardingCompleted ? (
+          <OnboardingScreen onComplete={() => dispatch(setOnboardingCompleted(true))} />
+        ) : ownerId === null ? (
+          <Stack.Navigator key="entry" screenOptions={{ headerShadowVisible: false, contentStyle: { backgroundColor: colors.background }, animation: 'slide_from_right' }}>
+            <Stack.Screen name="ProfileEntry" component={ProfileEntryScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="CreateProfile" component={CreateProfileScreen} options={{ title: 'Create local profile' }} />
+          </Stack.Navigator>
+        ) : (
+          <Stack.Navigator key="active" screenOptions={{ headerShadowVisible: false, contentStyle: { backgroundColor: colors.background }, animation: 'slide_from_right' }}>
+            <Stack.Screen name="MainTabs" component={MainTabs} options={{ headerShown: false }} />
+            <Stack.Screen name="ProfileSettings" component={ProfileSettingsScreen} options={{ title: 'Profile', headerShown: false }} />
+            <Stack.Screen name="CreateProfile" component={CreateProfileScreen} options={{ title: 'Create local profile' }} />
+            <Stack.Screen name="EditProfile" component={EditProfileScreen} options={{ title: 'Edit profile' }} />
+            <Stack.Screen name="CollectionDetail" component={CollectionDetailScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="MeditationDetail" component={MeditationDetailScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="PlayerModal" component={PlayerScreen} options={{ presentation: 'fullScreenModal', headerShown: false, animation: 'fade' }} />
+            <Stack.Screen name="Completion" component={CompletionScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Progress" component={ProgressScreen} options={{ title: 'Progress' }} />
+            <Stack.Screen name="History" component={ProgressScreen} options={{ title: 'History' }} />
+            <Stack.Screen name="Favorites" component={FavoritesScreen} options={{ title: 'Favorites' }} />
+            <Stack.Screen name="CourseDetail" component={CourseDetailScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="SleepLibrary" component={SleepLibraryScreen} options={{ headerShown: false, animation: 'slide_from_right' }} />
+            <Stack.Screen name="SleepCategory" component={SleepCategoryScreen} options={{ headerShown: false, animation: 'slide_from_right' }} />
+            <Stack.Screen name="SleepDetail" component={SleepDetailScreen} options={{ headerShown: false, animation: 'slide_from_right' }} />
+          </Stack.Navigator>
+        )}
+      </NavigationContainer>
+    </View>
   );
 }

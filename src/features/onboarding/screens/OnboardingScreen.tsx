@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Image, Pressable, Text, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LocalPreferenceRepository } from '../../../repositories/local/LocalPreferenceRepository';
 import { localImages } from '../../../utils/assets';
 import { useAppTheme } from '../../../theme/provider';
@@ -9,6 +10,8 @@ const preferences = new LocalPreferenceRepository();
 
 export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const { colors } = useAppTheme();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const pages = [
@@ -29,8 +32,8 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
   const current = pages[page];
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <Image source={localImages[current.image]} style={{ width: '100%', height: '58%' }} resizeMode="cover" />
-      <View style={{ flex: 1, padding: spacing.lg, justifyContent: 'space-between' }}>
+      <Image source={localImages[current.image]} style={{ width: '100%', height: Math.round(height * 0.56) }} resizeMode="cover" />
+      <View style={{ flex: 1, paddingHorizontal: spacing.lg, paddingTop: spacing.lg, paddingBottom: Math.max(insets.bottom, spacing.lg), justifyContent: 'space-between' }}>
         <View>
           <Text style={[typography.title, { color: colors.text }]}>{current.title}</Text>
           <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.sm }]}>{current.text}</Text>
@@ -39,12 +42,12 @@ export function OnboardingScreen({ onComplete }: { onComplete: () => void }) {
         <Pressable
           onPress={() => (page === 0 ? setPage(1) : void complete())}
           accessibilityRole="button"
-          style={{ alignItems: 'center', backgroundColor: colors.primary, borderRadius: radius.round, paddingVertical: 14 }}
+          style={({ pressed }) => ({ minHeight: 54, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primary, borderRadius: radius.round, opacity: pressed ? 0.78 : 1 })}
         >
           <Text style={[typography.label, { color: colors.onPrimary }]}>{page === 0 ? 'Continue' : 'Begin'}</Text>
         </Pressable>
       </View>
-      <Pressable onPress={() => void complete()} accessibilityRole="button" style={{ position: 'absolute', top: 48, right: 20 }}>
+      <Pressable onPress={() => void complete()} accessibilityRole="button" style={({ pressed }) => ({ position: 'absolute', top: insets.top + spacing.md, right: spacing.lg, minWidth: 48, minHeight: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.72 : 1 })}>
         <Text style={[typography.label, { color: '#FFFFFF' }]}>Skip</Text>
       </Pressable>
     </View>

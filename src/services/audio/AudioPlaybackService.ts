@@ -26,14 +26,18 @@ class AudioPlaybackService {
   private playbackId: string | null = null;
   private repeatOncePending = false;
   private handlingFinished = false;
+  private prepareGeneration = 0;
 
-  async prepare(track: AudioTrack, ownerId: OwnerId, resumePosition?: number): Promise<void> {
+  async prepare(track: AudioTrack, ownerId: OwnerId, resumePosition?: number): Promise<boolean> {
+    const generation = ++this.prepareGeneration;
     const source = localAudio[track.audioUri];
     if (source === undefined) throw new Error('The selected audio file is not available in this build.');
-    if (this.currentTrack?.id === track.id && this.ownerId === ownerId && this.adapter) {
-      const currentState = store.getState().player;
+    const activeState = store.getState().player;
+    if (this.currentTrack?.id === track.id && this.ownerId === ownerId && this.adapter && activeState.activeContentId === track.id && activeState.ownerId === ownerId) {
+      const currentState = activeState;
       if (currentState.status === 'completed') {
         await this.adapter.seekTo(0);
+        if (generation !== this.prepareGeneration) return false;
         this.playbackId = `${track.id}-${Date.now()}`;
         this.handlingFinished = false;
         store.dispatch(setPosition({ positionSeconds: 0 }));
@@ -42,24 +46,18 @@ class AudioPlaybackService {
         store.dispatch(setError(null));
         store.dispatch(setStatus('loading'));
         await this.adapter.load(source, currentState.positionSeconds);
+        if (generation !== this.prepareGeneration) return false;
         this.publishStatus(this.adapter.getStatus());
       }
-      return;
+      return true;
     }
 
     await this.flushPosition();
+    if (generation !== this.prepareGeneration) return false;
     await this.ensureAdapter();
+    if (generation !== this.prepareGeneration) return false;
     const adapter = this.adapter;
     if (!adapter) throw new Error('The audio player could not be initialized.');
-
-    adapter.pause();
-    adapter.clearLockScreen();
-    this.intendedPlaying = false;
-    this.currentTrack = track;
-    this.ownerId = ownerId;
-    this.playbackId = `${track.id}-${Date.now()}`;
-    this.repeatOncePending = false;
-    this.handlingFinished = false;
 
     let position = resumePosition ?? 0;
     let rate = 1;
@@ -73,7 +71,16 @@ class AudioPlaybackService {
     } else {
       rate = (await preferences.getProfilePreferences(ownerId)).audioSpeed;
     }
+    if (generation !== this.prepareGeneration) return false;
 
+    adapter.pause();
+    adapter.clearLockScreen();
+    this.intendedPlaying = false;
+    this.currentTrack = track;
+    this.ownerId = ownerId;
+    this.playbackId = `${track.id}-${Date.now()}`;
+    this.repeatOncePending = false;
+    this.handlingFinished = false;
     store.dispatch(activate({
       contentId: track.id,
       contentType: track.contentType,
@@ -91,12 +98,15 @@ class AudioPlaybackService {
     try {
       await adapter.load(source, clampSeconds(position, track.durationSeconds));
     } catch (error) {
+      if (generation !== this.prepareGeneration) return false;
       this.fail(error);
       throw error;
     }
+    if (generation !== this.prepareGeneration) return false;
     const status = adapter.getStatus();
     this.publishStatus(status);
     if (status.isLoaded && !status.error) store.dispatch(setStatus('ready'));
+    return true;
   }
 
   async play(): Promise<void> {
@@ -156,6 +166,7 @@ class AudioPlaybackService {
   }
 
   async stopForOwnerChange(expectedOwnerId?: OwnerId | null): Promise<void> {
+    this.prepareGeneration += 1;
     if (!this.currentTrack && !this.adapter) return;
     if (expectedOwnerId !== undefined && this.ownerId !== expectedOwnerId) {
       throw new Error('Audio owner changed while playback was active. Reopen profile selection and try again.');

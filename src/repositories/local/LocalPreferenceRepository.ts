@@ -4,7 +4,7 @@ import type { PreferenceRepository } from '../interfaces/repositories';
 import { getDatabase } from '../../services/storage';
 
 const KEY = 'meditation-poc-preferences';
-const DEFAULTS: ProfilePreference = { themeMode: 'light', audioSpeed: 1 };
+const DEFAULTS: ProfilePreference = { themeMode: 'dark', audioSpeed: 1 };
 
 type LegacyPreferences = {
   onboardingCompleted?: boolean;

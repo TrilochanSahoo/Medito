@@ -8,6 +8,6 @@ type AppIconProps = {
   fill?: string;
 };
 
-export function AppIcon({ icon: Icon, size = 22, color, strokeWidth = 2, fill = 'none' }: AppIconProps) {
+export function AppIcon({ icon: Icon, size = 22, color, strokeWidth = 1.8, fill = 'none' }: AppIconProps) {
   return <Icon size={size} color={color} strokeWidth={strokeWidth} fill={fill} />;
 }

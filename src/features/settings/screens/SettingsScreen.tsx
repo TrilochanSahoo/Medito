@@ -59,8 +59,16 @@ export function SettingsScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.lg }}>
       <Text style={[typography.title, { color: colors.text, marginBottom: spacing.lg }]}>Settings</Text>
-      <View style={{ paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}>
-        <Text style={[typography.label, { color: colors.text, marginBottom: spacing.sm }]}>Theme</Text>
+      <Text style={[typography.heading, { color: colors.text, marginTop: spacing.sm, marginBottom: spacing.md }]}>Account</Text>
+      <ProfileActionRow
+        icon={UserRound}
+        title={displayName ?? (ownerId === 'guest' ? 'Guest mode' : 'Local profile')}
+        subtitle={ownerId === 'guest' ? 'Your data stays on this device' : 'Manage your local profile'}
+        onPress={() => navigation.navigate('ProfileSettings')}
+      />
+      <Text style={[typography.heading, { color: colors.text, marginTop: spacing.xl, marginBottom: spacing.md }]}>Customisation</Text>
+      <View style={{ padding: spacing.md, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+        <Text style={[typography.label, { color: colors.text, marginBottom: spacing.md }]}>Theme</Text>
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           {themeOptions.map(({ mode, label }) => {
             const selected = mode === themeMode;
@@ -89,24 +97,15 @@ export function SettingsScreen() {
           })}
         </View>
       </View>
-      <Text style={[typography.heading, { color: colors.text, marginTop: spacing.xl, marginBottom: spacing.md }]}>Account</Text>
-      <ProfileActionRow
-        icon={UserRound}
-        title={displayName ?? (ownerId === 'guest' ? 'Guest mode' : 'Local profile')}
-        subtitle={ownerId === 'guest' ? 'Your data stays on this device' : 'Manage your local profile'}
-        onPress={() => navigation.navigate('ProfileSettings')}
-      />
-      <View style={{ height: spacing.lg }} />
-      {rows.map(([title, value]) => (
-        <Pressable
-          key={title}
-          accessibilityRole="button"
-          style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.md, borderBottomWidth: 1, borderBottomColor: colors.border }}
-        >
-          <Text style={[typography.label, { color: colors.text }]}>{title}</Text>
-          <Text style={[typography.caption, { color: colors.textSecondary }]}>{value}</Text>
-        </Pressable>
-      ))}
+      <Text style={[typography.heading, { color: colors.text, marginTop: spacing.xl, marginBottom: spacing.md }]}>App</Text>
+      <View style={{ paddingHorizontal: spacing.md, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+        {rows.map(([title, value], index) => (
+          <View key={title} style={{ minHeight: 68, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: index === rows.length - 1 ? 0 : 1, borderBottomColor: colors.border }}>
+            <Text style={[typography.label, { color: colors.text }]}>{title}</Text>
+            <Text style={[typography.body, { color: colors.textSecondary }]}>{value}</Text>
+          </View>
+        ))}
+      </View>
       <View style={{ marginTop: spacing.xxl, alignItems: 'center' }}>
         <Text style={[typography.caption, { color: colors.textSecondary }]}>{ownerId === 'guest' ? 'Guest mode · no account required' : 'Local profile · stored on this device'}</Text>
       </View>

@@ -8,7 +8,7 @@ export type RootStackParamList = {
   MainTabs: undefined;
   CollectionDetail: { collectionId: string };
   MeditationDetail: { meditationId: string };
-  PlayerModal: ({ meditationId: string; sleepContentId?: never } | { sleepContentId: string; meditationId?: never }) & { positionSeconds?: number };
+  PlayerModal: ({ meditationId: string; sleepContentId?: never } | { sleepContentId: string; meditationId?: never }) & { positionSeconds?: number; autoPlay?: boolean };
   Completion: { meditationId: string; durationSeconds: number };
   Progress: undefined;
   History: undefined;

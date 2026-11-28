@@ -24,7 +24,7 @@ const preferences = new LocalPreferenceRepository();
 export function ThemeProvider({ children }: PropsWithChildren) {
   const systemColorScheme = useColorScheme();
   const ownerId = useAppSelector((state) => state.session.ownerId);
-  const [themeMode, setThemeMode] = useState<ThemeMode>('light');
+  const [themeMode, setThemeMode] = useState<ThemeMode>('dark');
   const [loadedForOwner, setLoadedForOwner] = useState<string | null>(null);
 
   useEffect(() => {
@@ -43,7 +43,7 @@ export function ThemeProvider({ children }: PropsWithChildren) {
   }, [ownerId]);
 
   const isThemeReady = ownerId === null || loadedForOwner === ownerId;
-  const effectiveMode = ownerId === null ? 'light' : themeMode;
+  const effectiveMode = ownerId === null ? 'dark' : themeMode;
   const resolvedMode = resolveThemeMode(effectiveMode, systemColorScheme);
   const colors = resolvedMode === 'dark' ? darkColors : lightColors;
   const theme = resolvedMode === 'dark' ? paperDarkTheme : paperLightTheme;

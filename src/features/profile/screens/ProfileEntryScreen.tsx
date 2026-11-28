@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Plus, UserRound } from 'lucide-react-native';
 import type { RootStackParamList } from '../../../navigation/types';
 import { LocalProfileRepository } from '../../../repositories/local/LocalProfileRepository';
@@ -20,6 +21,7 @@ const sessions = new LocalSessionRepository();
 
 export function ProfileEntryScreen() {
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const dispatch = useAppDispatch();
   const [items, setItems] = useState<LocalProfile[]>([]);
@@ -73,8 +75,8 @@ export function ProfileEntryScreen() {
   if (loading) return <LoadingView label="Loading local profiles" />;
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.xxl }}>
-      <Text style={[typography.title, { color: colors.text }]}>Welcome</Text>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.lg, paddingTop: insets.top + spacing.xl, paddingBottom: Math.max(insets.bottom, spacing.lg) }} keyboardShouldPersistTaps="handled">
+      <Text style={[typography.title, { color: colors.text, fontSize: 34, lineHeight: 42 }]}>Welcome</Text>
       <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.sm, marginBottom: spacing.xl }]}>
         Choose a profile stored on this device, or continue as a guest. No account or password is needed.
       </Text>
@@ -88,7 +90,7 @@ export function ProfileEntryScreen() {
         </View>
       ) : null}
 
-      <Text style={[typography.heading, { color: colors.text, marginBottom: spacing.md }]}>Account</Text>
+      <Text style={[typography.heading, { color: colors.text, marginBottom: spacing.md }]}>Choose how to continue</Text>
       {items.length > 0 ? (
         <View style={{ gap: spacing.sm, marginBottom: spacing.md }}>
           {items.map((profile) => (
@@ -103,7 +105,7 @@ export function ProfileEntryScreen() {
           ))}
         </View>
       ) : (
-        <Text style={[typography.caption, { color: colors.textSecondary, marginBottom: spacing.md }]}>No local profiles yet.</Text>
+        <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.md }]}>No local profiles yet.</Text>
       )}
 
       <ProfileActionRow

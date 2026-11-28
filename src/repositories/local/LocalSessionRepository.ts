@@ -35,7 +35,7 @@ export class LocalSessionRepository implements LocalSessionContract {
       await tx.runAsync(
         'INSERT OR IGNORE INTO preferences (owner_id, theme_mode, audio_speed) VALUES (?, ?, ?)',
         profileId,
-        'light',
+        'dark',
         1,
       );
     });
@@ -52,7 +52,7 @@ export class LocalSessionRepository implements LocalSessionContract {
       await tx.runAsync(
         'INSERT OR IGNORE INTO preferences (owner_id, theme_mode, audio_speed) VALUES (?, ?, ?)',
         'guest',
-        'light',
+        'dark',
         1,
       );
     });

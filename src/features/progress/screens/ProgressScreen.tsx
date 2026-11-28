@@ -1,11 +1,13 @@
-import { useEffect, useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useCallback, useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../navigation/types';
 import { LocalProgressRepository } from '../../../repositories/local/LocalProgressRepository';
 import type { DailyProgressSummary, HistoryEntry } from '../../../types/persistence';
 import { EmptyView } from '../../../components/feedback/EmptyView';
+import { ErrorView } from '../../../components/feedback/ErrorView';
+import { LoadingView } from '../../../components/feedback/LoadingView';
 import { useAppTheme } from '../../../theme/provider';
 import { radius, spacing, typography } from '../../../theme/tokens';
 import { useAppSelector } from '../../../store/hooks';
@@ -18,12 +20,40 @@ export function ProgressScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [summary, setSummary] = useState<DailyProgressSummary>({ day: new Date().toISOString(), completedSessions: 0, totalSeconds: 0 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const requestId = useRef(0);
 
-  useEffect(() => {
-    if (!ownerId) return;
-    void repository.getHistory(ownerId).then(setHistory);
-    void repository.getDailySummary(ownerId, new Date().toISOString()).then(setSummary);
+  const load = useCallback(async () => {
+    const currentRequest = ++requestId.current;
+    setLoading(true);
+    setError(false);
+    if (!ownerId) {
+      setHistory([]);
+      setSummary({ day: new Date().toISOString(), completedSessions: 0, totalSeconds: 0 });
+      setLoading(false);
+      return;
+    }
+    const day = new Date().toISOString();
+    try {
+      const [nextHistory, nextSummary] = await Promise.all([repository.getHistory(ownerId), repository.getDailySummary(ownerId, day)]);
+      if (currentRequest !== requestId.current) return;
+      setHistory(nextHistory);
+      setSummary(nextSummary);
+    } catch {
+      if (currentRequest === requestId.current) setError(true);
+    } finally {
+      if (currentRequest === requestId.current) setLoading(false);
+    }
   }, [ownerId]);
+
+  useFocusEffect(useCallback(() => {
+    void load();
+    return () => { requestId.current += 1; };
+  }, [load]));
+
+  if (loading) return <LoadingView label="Loading progress" />;
+  if (error) return <ErrorView message="Your progress could not be loaded." onRetry={() => void load()} />;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.lg }}>
@@ -54,7 +84,9 @@ export function ProgressScreen() {
           </View>
         ))
       )}
-      <Text onPress={() => navigation.goBack()} style={[typography.label, { color: colors.primary, marginTop: spacing.lg }]}>Back</Text>
+      <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" style={({ pressed }) => ({ minHeight: 48, marginTop: spacing.lg, justifyContent: 'center', opacity: pressed ? 0.72 : 1 })}>
+        <Text style={[typography.label, { color: colors.primary }]}>Back</Text>
+      </Pressable>
     </ScrollView>
   );
 }
