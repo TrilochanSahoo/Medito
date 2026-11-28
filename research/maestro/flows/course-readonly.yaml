@@ -1,0 +1,7 @@
+appId: meditofoundation.medito
+---
+- launchApp
+- tapOn: Course
+- assertVisible: The Medito course
+- assertVisible: Getting started
+- takeScreenshot: session-01/course

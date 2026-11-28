@@ -1,0 +1,8 @@
+appId: meditofoundation.medito
+---
+- launchApp
+- tapOn: Challenges
+- assertVisible: 30-Day mindfulness challenge
+- tapOn: 30-Day mindfulness challenge
+- assertVisible: 30 days of mindfulness
+- takeScreenshot: session-01/challenge

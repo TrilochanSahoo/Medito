@@ -1,0 +1,5 @@
+appId: meditofoundation.medito
+---
+- launchApp
+- assertVisible: Home
+- takeScreenshot: session-01/home

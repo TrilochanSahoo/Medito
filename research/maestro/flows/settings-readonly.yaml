@@ -1,0 +1,7 @@
+appId: meditofoundation.medito
+---
+- launchApp
+- tapOn: Settings
+- assertVisible: Sign in / Sign up
+- assertVisible: Daily reminder
+- takeScreenshot: session-01/settings

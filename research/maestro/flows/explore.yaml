@@ -1,0 +1,6 @@
+appId: meditofoundation.medito
+---
+- launchApp
+- tapOn: Explore
+- assertVisible: Sleep
+- takeScreenshot: session-01/explore

@@ -1,0 +1,8 @@
+appId: meditofoundation.medito
+---
+- launchApp
+- tapOn: Search
+- inputText: sleep
+- waitForAnimationToEnd
+- assertVisible: Meditation for sleep
+- takeScreenshot: session-01/search-sleep
