@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, ScrollView, Text, View } from 'react-native';
-import { useRoute, type RouteProp } from '@react-navigation/native';
+import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../navigation/types';
 import type { SleepContentLookup } from '../../../types/content';
 import { MockSleepRepository } from '../../../repositories/mock/MockSleepRepository';
@@ -16,6 +17,7 @@ const kindLabels = { sleep_meditation: 'Sleep meditation', sleep_story: 'Sleep s
 export function SleepDetailScreen() {
   const { colors } = useAppTheme();
   const route = useRoute<RouteProp<RootStackParamList, 'SleepDetail'>>();
+  const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const [result, setResult] = useState<SleepContentLookup | null>(null);
   const [error, setError] = useState(false);
   const load = useCallback(async () => { setError(false); try { setResult(await repository.getContent(route.params.contentId)); } catch { setError(true); } }, [route.params.contentId]);
@@ -34,9 +36,9 @@ export function SleepDetailScreen() {
       {content.attribution ? <Text style={[typography.caption, { color: colors.textSecondary, marginTop: spacing.sm }]}>Audio credit: {content.attribution}</Text> : null}
       <View style={{ marginTop: spacing.lg, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceSoft }}>
         <Text style={[typography.label, { color: colors.text }]}>{result.status === 'available' ? 'Licensed audio source on file' : 'Audio coming soon'}</Text>
-        <Text style={[typography.caption, { color: colors.textSecondary, marginTop: spacing.xs }]}>{result.status === 'available' ? 'Playback controls will be connected in the audio phase.' : 'This mock catalog entry has no bundled, verified audio source.'}</Text>
+        <Text style={[typography.caption, { color: colors.textSecondary, marginTop: spacing.xs }]}>{result.status === 'available' ? 'Start playback in the player.' : 'This mock catalog entry has no bundled, verified audio source.'}</Text>
       </View>
-      <Pressable disabled accessibilityRole="button" accessibilityState={{ disabled: true }} style={{ marginTop: spacing.lg, backgroundColor: colors.border, borderRadius: radius.round, padding: spacing.md, alignItems: 'center' }}><Text style={[typography.label, { color: colors.textSecondary }]}>Play unavailable in this phase</Text></Pressable>
+      <Pressable disabled={result.status !== 'available'} onPress={() => navigation.navigate('PlayerModal', { sleepContentId: content.id })} accessibilityRole="button" accessibilityState={{ disabled: result.status !== 'available' }} style={{ marginTop: spacing.lg, backgroundColor: result.status === 'available' ? colors.primary : colors.border, borderRadius: radius.round, padding: spacing.md, alignItems: 'center' }}><Text style={[typography.label, { color: result.status === 'available' ? colors.onPrimary : colors.textSecondary }]}>{result.status === 'available' ? 'Play' : 'Audio unavailable'}</Text></Pressable>
     </View>
   </ScrollView>;
 }

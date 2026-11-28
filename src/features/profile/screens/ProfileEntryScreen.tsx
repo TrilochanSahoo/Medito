@@ -6,6 +6,7 @@ import { Plus, UserRound } from 'lucide-react-native';
 import type { RootStackParamList } from '../../../navigation/types';
 import { LocalProfileRepository } from '../../../repositories/local/LocalProfileRepository';
 import { LocalSessionRepository } from '../../../repositories/local/LocalSessionRepository';
+import { audioPlaybackService } from '../../../services/audio/AudioPlaybackService';
 import type { LocalProfile } from '../../../types/persistence';
 import { useAppDispatch } from '../../../store/hooks';
 import { setActiveOwner } from '../store/sessionSlice';
@@ -44,6 +45,7 @@ export function ProfileEntryScreen() {
     setBusy(true);
     setError(null);
     try {
+      await audioPlaybackService.stopForOwnerChange(null);
       await sessions.continueAsGuest();
       dispatch(setActiveOwner('guest'));
     } catch {
@@ -57,6 +59,7 @@ export function ProfileEntryScreen() {
     setBusy(true);
     setError(null);
     try {
+      await audioPlaybackService.stopForOwnerChange(null);
       await sessions.selectProfile(profileId);
       dispatch(setActiveOwner(profileId));
     } catch {

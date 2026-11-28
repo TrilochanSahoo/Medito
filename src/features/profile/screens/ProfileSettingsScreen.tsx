@@ -6,6 +6,7 @@ import { LogOut, Pencil, UserPlus, UserRound } from 'lucide-react-native';
 import type { RootStackParamList } from '../../../navigation/types';
 import { LocalProfileRepository } from '../../../repositories/local/LocalProfileRepository';
 import { LocalSessionRepository } from '../../../repositories/local/LocalSessionRepository';
+import { audioPlaybackService } from '../../../services/audio/AudioPlaybackService';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setActiveOwner } from '../store/sessionSlice';
 import { ProfileActionRow } from '../components/ProfileActionRow';
@@ -61,6 +62,7 @@ export function ProfileSettingsScreen() {
     setBusy(true);
     setError(null);
     try {
+      await audioPlaybackService.stopForOwnerChange(ownerId);
       await sessions.logout();
       dispatch(setActiveOwner(null));
     } catch {

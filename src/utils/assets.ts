@@ -1,4 +1,5 @@
 import type { ImageSourcePropType } from 'react-native';
+import type { AudioSource } from 'expo-audio';
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 export const localImages: Record<string, ImageSourcePropType> = {
@@ -11,6 +12,6 @@ export const localImages: Record<string, ImageSourcePropType> = {
   'asset:image:sunrise': require('../assets/images/sunrise.jpg'),
 };
 
-export const localAudio: Record<string, unknown> = {
+export const localAudio: Record<string, AudioSource> = {
   'asset:audio:jungle': require('../assets/audio/jungle.ogg'),
 };

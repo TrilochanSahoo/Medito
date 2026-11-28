@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../../navigation/types';
 import { LocalProfileRepository } from '../../../repositories/local/LocalProfileRepository';
 import { LocalSessionRepository } from '../../../repositories/local/LocalSessionRepository';
+import { audioPlaybackService } from '../../../services/audio/AudioPlaybackService';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { setActiveOwner } from '../store/sessionSlice';
 import { useAppTheme } from '../../../theme/provider';
@@ -23,9 +24,12 @@ export function CreateProfileScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const create = async () => {
+    if (saving) return;
+    Keyboard.dismiss();
     setError(null);
     setSaving(true);
     try {
+      await audioPlaybackService.stopForOwnerChange(currentOwnerId);
       const profile = await profiles.create(displayName);
       await sessions.selectProfile(profile.profileId);
       dispatch(setActiveOwner(profile.profileId));
@@ -38,8 +42,8 @@ export function CreateProfileScreen() {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <View style={{ padding: spacing.lg }}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+      <ScrollView keyboardShouldPersistTaps="always" contentContainerStyle={{ flexGrow: 1, padding: spacing.lg }}>
         <Text style={[typography.title, { color: colors.text }]}>Create a local profile</Text>
         <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.sm, marginBottom: spacing.xl }]}>
           Your profile stays on this device. It does not use a password or online account.
@@ -65,12 +69,12 @@ export function CreateProfileScreen() {
           accessibilityLabel="Create profile and continue"
           style={{ minHeight: 52, marginTop: spacing.lg, alignItems: 'center', justifyContent: 'center', borderRadius: radius.round, backgroundColor: colors.primary, opacity: saving ? 0.6 : 1 }}
         >
-          <Text style={[typography.label, { color: colors.onPrimary }]}>{saving ? 'Saving…' : 'Create profile'}</Text>
+          <Text style={[typography.label, { color: colors.onPrimary }]}>{saving ? 'Saving...' : 'Create profile'}</Text>
         </Pressable>
-        <Pressable onPress={() => navigation.goBack()} accessibilityRole="button" style={{ minHeight: 48, marginTop: spacing.sm, alignItems: 'center', justifyContent: 'center' }}>
+        <Pressable onPress={() => { Keyboard.dismiss(); navigation.goBack(); }} accessibilityRole="button" style={{ minHeight: 48, marginTop: spacing.sm, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={[typography.label, { color: colors.textSecondary }]}>Cancel</Text>
         </Pressable>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
